@@ -14,10 +14,12 @@
     <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul"><img alt="Python" src="https://img.shields.io/badge/Python-3.8+-blue.svg?style=flat-square" /></a>
   </p>
 
-  <img src="train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/images/fc2_half_prediction.png" alt="FC2 Model Prediction Rendering" width="100%" />
+  <a href="docs/images/pemfc-method.png"><img src="docs/images/pemfc-method.png" alt="PEMFC 堆电压预测、滚动外推和剩余寿命估计流程" width="100%" /></a>
   <br/>
-  <em>*基于深度学习的时间序列预测模型，提供从数据提取、特征分析到寿命预测的端到端解决方案（上图为 FC2 真实寿命外推预测对比）*</em>
+  <a href="docs/images/pemfc-method.pdf">查看 PDF</a>
 </div>
+
+图 b 展示 FC1 前 600 小时的电压小时均值。图 c 的电堆由 AI 辅助绘制，图 f 的寿命阈值交点为示意。网络结构和阈值取自 [train.py](train.py) 的默认配置，图 g 单独列出[归档指标](train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/tables/metrics.csv)。
 
 ## 📌 项目背景 (Background)
 
@@ -39,6 +41,14 @@
 <div align="center">
   <img src="catboost_results/feature_importance_20260420_122113.png" width="900" alt="Importance of PEMFC Monitoring Parameters" />
   <p><em>▲ 基于 CatBoost 的 PEMFC 多维特征重要性分析（Feature Importance）</em></p>
+</div>
+
+## 实验结果
+
+<div align="center">
+  <img src="train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/images/fc2_half_prediction.png" alt="FC2 Model Prediction Rendering" width="100%" />
+  <br/>
+  <em>FC2 寿命外推预测与观测值对比</em>
 </div>
 
 ## 🌟 核心特性 (Key Features)
