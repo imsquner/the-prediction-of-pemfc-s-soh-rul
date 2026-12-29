@@ -143,3 +143,23 @@ python train.py
 ## 📄 开源许可证 (License)
 
 本项目采用 [MIT License](LICENSE) 开源许可证。允许自由的商用、修改与分发，仅需保留原作者版权声明。
+
+## 研究原型边界与可复现说明
+
+本仓库是用于 PEMFC 堆电压时间序列预测、SOH/RUL 探索的研究原型。它不承诺生产部署、实时安全控制或跨数据集泛化。仓库中的图表和指标是归档实验产物，不能替代独立复现实验。完整训练需要仓库数据、较长运行时间和与配置匹配的计算资源。CI 只执行语法检查和不依赖真实数据的模型前向 smoke test，不自动训练模型。
+
+### 最小检查
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/smoke_test.py
+python -m compileall -q model.py data_processors.py scripts tests
+```
+
+### 数据与结果
+
+`data/`、`processed_results/`、`models/` 和 `train_results_paper/` 中的内容按现有仓库状态保留。使用者应自行核对数据来源、授权范围、配置、随机种子和输出文件。README 中的具体实验数字应以对应归档文件为准。
+
+### 贡献入口
+
+请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，问题反馈使用 Issue 模板，代码变更使用 Pull Request 模板。
