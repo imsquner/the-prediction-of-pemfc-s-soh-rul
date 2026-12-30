@@ -1,43 +1,28 @@
-# OSS readiness report
+# 开源审核报告
 
-更新时间：2026-12-30（本地审核记录）
+**2026-12-30 审核建议：保留草稿，授权及科研披露复核完成前暂缓合并、发布和申请。** 以下记录对应审核时点，合并前应以 GitHub 最新提交为准。
 
-## 基线
+## 可核验事实
 
-- 本机项目：`D:\pythonfile\123`
-- 目标仓库：https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul
-- 审核分支：`codex/oss-readiness`
-- 远程 `main`：`196a6bd4afd2f714a97a04131bee4623b3f36f29`（2026-12-14，`docs: publish PEMFC method figure and PDF`）
-- 本地整理分支已 rebase 到该远程提交之上，保留了方法图、PDF 和 README 图注
-- 公开仓库指标（GitHub API，2026-12-30 读取）：Star 7，Fork 1，Watch 7，Open issues 0，Pull requests 0，Releases 0
-- 公开贡献者：`imsquner`（GitHub contributors API 记为 14 次贡献）
-- 许可证文件：`LICENSE`，文本为 MIT License。版权行是 `Copyright (c) 2026 PEMFC Integrated GRU Toolkit Contributors`，主体和共同作者仍需人工确认
+- [PR #2](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/pull/2) 从 `codex/oss-readiness` 指向 `main`。本次复核基线为 [main 的 196a6bd](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/commit/196a6bd4afd2f714a97a04131bee4623b3f36f29) 和 [修订前的 e022a2f](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/commit/e022a2f6ae485d08fb5290a2fc8924280c8528e0)。方法图、PDF、数据、检查点和实验结果在基线中已存在。
+- 截至 2026-12-30 创建 PR #2 后，公开仓库有 7 个 Star、1 个 Fork、1 名订阅者、0 个独立开放 Issue、1 个开放草稿 PR（#2）、0 个已合并 PR 和 0 个 Release。核验方法见[申请证据](CODEX_FOR_OSS_APPLICATION_EVIDENCE.md)。
+- [原轻量 CI](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/actions/runs/52688175835) 在 `e022a2f` 通过。该次只编译 `model.py`、`data_processors.py` 和 `scripts/`，用合成张量测试 `ImprovedGRUModel`。审核时另外用 Python 3.12.16 编译了该提交中全部 15 个 Python 文件。
+- 本次修订扩展了[轻量检查](../.github/workflows/ci.yml)。请在 [PR Checks](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/pull/2/checks) 按当前提交核对结果。检查不验证真实数据、训练效果、权重加载或授权。
+- [数据登记](../DATA_LICENSE.md) 列明 FC1 三份共 25,551,039 字节，FC2 两份共 22,692,721 字节。基线有 11 个超过 5 MB 的文件，合计 239,516,350 字节，最大文件 54,816,044 字节。另有合并数据、处理后 CSV/NPZ、含真值的预测文件和训练检查点。
 
-## 已完成
+## 科研证据边界
 
-- 补充 README 的研究原型边界、最小检查、数据与结果说明、贡献入口
-- 降低 README 中“工程化 / 工业级 / 成熟度极高 / 去除了冗余数据”等证据不足表述
-- 把 CatBoost 结论改回与归档报告一致的可核对表述
-- 增加 `CONTRIBUTING.md`、Issue 模板、PR 模板、`CHANGELOG.md` 和未发布 Release Notes 草稿
-- 增加不依赖真实数据的 `scripts/smoke_test.py` 和轻量 GitHub Actions CI
-- 修正 CI / README 最小检查，不再编译仓库中不存在的 `tests/` 目录
-- 生成 Codex for Open Source 证据整理文件和申请草稿
+[模型说明](../MODEL_CARD.md) 记录了归档指标和预测 CSV 复算范围。FC1 使用同段测试真值拟合残差校正，R² 从 -1.148863 变为 0.574405。FC2 用全序列拟合目标标准化器，展示段与汇总表的统计区间不同。FC1 参考 RUL 来自外推。复算已有预测无法证明模型的独立泛化性能。
 
-## 未完成或需人工确认
+本次修改仅涉及说明、模板、检查与依赖清单。未改变训练、评估或预处理逻辑，未修改实验归档。`EVAL_ONLY` 加载失败仍可能继续运行，参见[运行注意事项](environment_setup.md)。
 
-- 许可证版权主体、共同作者、第三方代码和数据集授权范围需要维护者确认
-- 现有结果、性能数字、图片、模型和数据的公开授权与可复现性没有被本次整理自动证明
-- 未创建 CITATION.cff，因为作者列表和引用信息尚未明确确认
-- `requirements.txt` 仍未列入 `catboost`；重跑特征分析前需要人工决定是否补进依赖文件
-- 仓库含多份大于 5 MB 的数据和结果文件，最大约 52 MB，未删除
-- Git 历史中可见作者邮箱，本次只报告，不改写历史
-- 本地整理默认不合并进 `main`；是否推送审核分支由维护者决定
+## 合并前待维护者确认
 
-## 验收记录
+- [ ] 核对 [MIT 版权行](../LICENSE)、共同作者、机构权属和[第三方材料](../THIRD_PARTY_NOTICES.md)。作者与引用信息确认后再决定是否加入 `CITATION.cff`。
+- [ ] 对 FC1、FC2、衍生文件、权重、日志和图表逐项确认再分发依据。如授权不足，另行决定已有副本与 Git 历史的处置方案。确认作者邮箱等历史元数据是否符合公开意愿。
+- [ ] 复核指标披露及图注，确认最新提交的 CI 结果并记录审核意见。是否转为正式评审及合并由维护者决定。
 
-- 远程同步：`git fetch origin` 成功，确认远程仅比旧本地 `main` 多 1 个文档提交
-- rebase：`codex/oss-readiness` 已接到 `196a6bd`，当前提交 `ad69301`
-- `.\.venv\Scripts\python.exe scripts\smoke_test.py`：通过，输出 `smoke_test: model forward pass OK`
-- `.\.venv\Scripts\python.exe -m compileall -q model.py data_processors.py scripts`：通过
-- README 内链到的文档、许可证、方法图、归档指标和结果图：均存在
-- 本次后续核对与 README 收敛改动纳入本地提交；默认不推送、不合并 `main`
+## 发布与申请分别确认
+
+- [ ] 在干净环境验证依赖、实际特征和检查点加载。若主张独立预测性能，须先完成未用测试目标拟合的评估。
+- [ ] 根据[发布草稿](RELEASE_NOTES_DRAFT.md)确认可发布范围。根据[申请草稿](CODEX_FOR_OSS_APPLICATION_DRAFT.md)重新核对申请人身份、项目统计及适用条件。发布和提交申请均需单独决定。

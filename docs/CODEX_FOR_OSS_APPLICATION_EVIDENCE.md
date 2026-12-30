@@ -1,40 +1,21 @@
-# Codex for Open Source application evidence
+# Codex for Open Source 申请证据
 
-- Repository URL: https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul
-- One-line purpose: a research toolkit for exploring PEMFC stack-voltage time-series prediction and SOH/RUL estimation with data processing, GRU modeling, evaluation and visualization scripts.
+项目为 [PEMFC 研究工具集](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul)，包含电堆电压时序处理、GRU 建模、SOH/RUL 估计和结果可视化。
 
-## Facts directly supported by Git history and the live repository
+## 公开记录快照
 
-- The public repository is `imsquner/the-prediction-of-pemfc-s-soh-rul`.
-- Default branch `main` currently resolves to `196a6bd4afd2f714a97a04131bee4623b3f36f29`.
-- The latest public commit is dated 2026-12-14 and publishes a method figure and PDF.
-- GitHub API on 2026-12-30 reported: 7 stars, 1 fork, 7 watchers, 0 open issues, 0 pull requests, 0 releases.
-- The GitHub contributors API lists one public contributor: `imsquner`.
-- The repository contains Python training, data-processing, model, visualization, documentation and archived result paths.
-- The GitHub profile `imsquner` is public.
+截至 2026-12-30 创建 PR #2 后，公开仓库有 7 个 Star、1 个 Fork、1 名订阅者、0 个独立开放 Issue、1 个开放草稿 PR（#2）、0 个已合并 PR 和 0 个 Release。
 
-## Public metrics and maintenance time
+- [仓库元数据](https://api.github.com/repos/imsquner/the-prediction-of-pemfc-s-soh-rul) 的 `stargazers_count` 为 7，`forks_count` 为 1，`subscribers_count` 为 1。按 [GitHub 字段定义](https://docs.github.com/en/rest/activity/starring)，`watchers_count` 与 Star 数相同，不能用作订阅数。
+- 分别核对[全部 PR](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/pulls?q=is%3Apr)、[开放 Issue](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues?q=is%3Aissue+is%3Aopen) 和 [Releases](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/releases)。API 的 Issue 列表须排除带 `pull_request` 字段的条目。编号 #2 不代表有两个 PR。
+- [main 的审核基线](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/commit/196a6bd4afd2f714a97a04131bee4623b3f36f29) 发布了方法图及 PDF。[草稿 PR #2](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/pull/2) 包含贡献指南、文档、模板和轻量检查。[早期 CI 成功记录](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/actions/runs/52688175835) 仅对应 `e022a2f`。[最新检查](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/pull/2/checks) 应按提交核对。
 
-These numbers were read from the live GitHub API on 2026-12-30. They can change and must be re-checked immediately before any application. No download count is published by the repository API (`has_downloads` is false). No external user list is available.
+## 能支持的表述
 
-## Technical value and actual maintainer scope
+公开记录可以说明研究脚本、文档整理和自动化检查方面的维护工作。拟使用 Codex 协助审阅 PR、检查文档引用、构造合成测试和复核实验配置。维护者角色及投入时间由本人确认，现有数字不能推断用户规模、下载量、下游依赖或工业部署情况。
 
-The repository provides research code for PEMFC time-series data preparation, a GRU-based model, evaluation/visualization scripts, and archived experiment outputs. The maintainer scope evidenced locally covers Python scripts, documentation, lightweight checks and repository organization. This does not prove production deployment, external users, benchmark superiority or independent reproduction.
+## 证据限制
 
-Archived GRU test metrics exist in `train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/tables/metrics.csv` (MAE 0.003389, RMSE 0.004518, MAPE 0.10507, R2 0.574405). These are archived outputs, not a newly reproduced result.
-
-## Planned Codex use
-
-- Review pull requests for documentation, Python syntax and lightweight tests.
-- Reproduce issue reports using sanitized fixtures or the smoke test.
-- Maintain README, contribution guidance and release checklists.
-- Check configuration, links and evidence wording before local releases.
-
-## Explicit evidence gaps
-
-- No claim is made that the project has broad adoption beyond the live GitHub counts above.
-- No claim is made that the archived metrics were independently reproduced in a clean environment during this review.
-- No claim is made that all data, model weights, figures or third-party code are cleared for redistribution.
-- No claim is made that the license copyright line reflects every contributor.
-- No Codex for Open Source application has been submitted by this work.
-- Mainland China is not on OpenAI's published ChatGPT / API supported-country list. Program terms also say the program is void where prohibited. Eligibility and benefit redemption must be confirmed by the applicant.
+- [归档指标](../MODEL_CARD.md) 包含基于 FC1 测试真值的校正和使用 FC2 全序列目标的标准化。校正后的 FC1 R² 0.574405 与校正前的 -1.148863 必须同时解释。参考寿命来自趋势外推。未完成独立训练复现。
+- [数据和权重授权](../DATA_LICENSE.md)、[第三方来源](../THIRD_PARTY_NOTICES.md)、版权主体与共同作者仍待确认。
+- 申请人应在提交当天重新核查资料公开性、实际维护职责、地区适用性和[项目条款](https://developers.openai.com/codex/codex-for-oss-terms)。此记录不代表已申请或获批。
