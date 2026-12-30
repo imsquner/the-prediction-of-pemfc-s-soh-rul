@@ -1,6 +1,6 @@
 # Release notes draft
 
-状态：草稿，未发布 GitHub Release。
+状态：已用于 GitHub Release `v0.1.0`（2026-12-30）。正式说明以该 Release 为准。
 
 ## 变更
 
