@@ -7,6 +7,7 @@
 - 文档补充安装、项目结构、研究原型限制和复现边界。
 - 增加贡献指南、Issue/PR 模板、CI 和安全 smoke test。
 - 增加 OSS readiness 与 Codex for Open Source 证据整理。
+- 保留远程已发布的方法图和 PDF，并降低 README 中缺少证据的工程化表述。
 
 ## 发布前人工检查
 

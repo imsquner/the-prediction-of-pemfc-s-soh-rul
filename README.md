@@ -25,7 +25,7 @@
 
 质子交换膜燃料电池（PEMFC）在长期运行中，其电堆电压会随着材料老化而逐渐下降。准确预测 PEMFC 的 **SOH（健康状态，State of Health）** 和 **RUL（剩余使用寿命，Remaining Useful Life）** 对于制定预测性维护策略、降低系统运行成本具有重大意义。
 
-本项目旨在提供一套**工程化、自动化、可复用**的深度学习基准测试平台。它结合了传统特征工程与先进的深度时序模型（主要基于 GRU 门控循环单元），能够在缺失未来具体工况的情况下，通过滚动外推（Rolling Extrapolation）完成对燃料电池性能的长期预测。
+本仓库提供一套面向研究复现的 PEMFC 预测工具，覆盖数据处理、GRU 时序建模、评估和可视化。它可以在缺失未来具体工况的情况下，通过滚动外推（Rolling Extrapolation）探索燃料电池性能的长期预测。当前状态是研究原型，不是已部署的工业系统。
 
 ## 🔬 核心技术剖析 (Technical Details)
 
@@ -37,7 +37,7 @@
 </div>
 
 ### 2. 传感器参数关联与特征重要性分析 (Feature Importance)
-结合 `CatBoost` 对多维度运行工况（温度、压力、流量等）进行了严格的非线性重要性评估。分析表明，如内部温度 (`iTnH2`) 等特征在电堆性能退化预测中起到了主导作用。这些科学依据不仅增强了预测的可解释性，也为后续剪枝和系统优化提供了指引。
+仓库归档了基于 `CatBoost` 的多维度运行工况（温度、压力、流量等）特征重要性分析。归档报告显示，内部温度 (`iTnH2`) 在该次分析中的重要性最高。这些结果用于辅助解释，不构成独立复现或工程验收结论。对应报告见 `catboost_results/analysis_report_20260420_122132.txt`。
 <div align="center">
   <img src="catboost_results/feature_importance_20260420_122113.png" width="900" alt="Importance of PEMFC Monitoring Parameters" />
   <p><em>▲ 基于 CatBoost 的 PEMFC 多维特征重要性分析（Feature Importance）</em></p>
@@ -53,10 +53,10 @@
 
 ## 🌟 核心特性 (Key Features)
 
-- 🚀 **端到端自动化流水线**：涵盖从原始 CSV 数据清洗、异常剔除、特征规约到模型组装、自动训练、评估测试和长效预测的全生命周期。
-- 🧠 **混合驱动的分析架构**：将前沿的树模型可解释性分析与基于 `GRU` 的高效时序预测深度融合，消除长序列数据对梯度的影响。
-- 📉 **工业级指标输出与可视化**：自带成熟度极高的评价体系，并自动绘制地面真值与预测值比对的高清折线图（支持如 RUL/SOH 等完整推演评估）。
-- 🛠 **工程轻量化与高拓展**：仓库极简设计，去除了冗余数据，提供一键评估接口，方便二次开发对接其他网络架构。
+- **数据处理到预测的脚本流程**：覆盖 CSV 读取、滤波、特征整理、GRU 训练、评估和图表输出。
+- **GRU 时序预测与 CatBoost 分析并存**：训练入口以 GRU 为主，特征重要性分析由独立脚本和归档结果提供。
+- **归档指标与可视化**：可输出 MAE/RMSE/MAPE/R² 以及电压、SOH/RUL 对比图。这些数字以仓库内归档文件为准。
+- **可继续扩展的研究代码**：提供评估入口，便于替换模型或补充实验；仓库仍保留数据、模型和结果文件，公开范围需维护者确认。
 
 ## 🛠️ 安装与配置 (Installation)
 
@@ -80,7 +80,7 @@ python -m venv .venv
 ```powershell
 pip install -r requirements.txt
 ```
-> **提示**：核心依赖包含 `torch`, `pandas`, `numpy`, `scikit-learn`, `catboost`, `matplotlib` 等库，环境详情亦可参考 [环境与运行说明](docs/environment_setup.md)。
+> **提示**：核心依赖包含 `torch`, `pandas`, `numpy`, `scikit-learn`, `matplotlib` 等库。若要重跑 CatBoost 特征分析，还需安装 `catboost`。环境详情亦可参考 [环境与运行说明](docs/environment_setup.md)。
 
 ## 🚀 快速使用 (Usage Guide)
 
@@ -153,7 +153,7 @@ python train.py
 ```bash
 python -m pip install -r requirements.txt
 python scripts/smoke_test.py
-python -m compileall -q model.py data_processors.py scripts tests
+python -m compileall -q model.py data_processors.py scripts
 ```
 
 ### 数据与结果
