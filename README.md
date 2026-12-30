@@ -77,5 +77,5 @@ FC1 校正后结果存在测试集信息泄漏。FC2 使用全序列的目标值
 
 本项目有权授权的源代码及随附文档采用 [MIT License](LICENSE)。复制或分发软件的全部或实质性部分时，须保留版权声明和许可声明。版权主体与共同作者待维护者确认。第三方数据、模型权重、图片和其他独立材料的使用及分发条件须分别核实。
 
-- [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues) · [源码阅读指南](docs/project_reading_guide.md)
+- [贡献者](CONTRIBUTORS.md) · [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues) · [源码阅读指南](docs/project_reading_guide.md)
 - [开源审核报告](docs/OSS_READINESS_REPORT.md) · [数据授权登记](DATA_LICENSE.md) · [第三方材料登记](THIRD_PARTY_NOTICES.md)
