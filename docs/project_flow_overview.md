@@ -3,7 +3,7 @@
 > 本文档总结当前项目的端到端流程、关键脚本、前端交互以及模型与数据处理细节。无需修改现有代码即可阅读使用。
 
 ## 1. 总体目标
-- 基于 GRU 的 PEMFC 寿命预测：用 FC1 的处理数据训练，在 FC1 测试集验证精度，并将模型用于 FC2 后段电压预测与 RUL 估计（阈值 96% V_initial）。
+- 基于 GRU 的 PEMFC 寿命预测：用 FC1 的处理数据训练，在 FC1 测试段进行残差校正并记录同段指标，并将模型用于 FC2 后段电压预测与 RUL 估计（阈值 96% V_initial）。
 - 前端一键化：CatBoost 特征重要性分析 → 原始数据可视化 → 数据处理滤波 → GRU 训练与预测对比，全程日志与进度条提示。
 
 ## 2. 关键目录与产物
@@ -39,12 +39,12 @@
   - 生成处理后 CSV + NPZ，文件名含时间戳；保存列统计与图表。
 
 - `train.py`
-  - 配置集中（`ModelConfig`）：数据路径、特征列表（默认 CatBoost Top5：air_outlet_flow, hydrogen_inlet_temp, current, coolant_flow, current_density）、序列长度、GRU/训练超参、SOH/RUL 阈值设定。
-  - 数据管线：加载最新处理后 NPZ → 选定特征 + 目标 `stack_voltage` → 小波去噪 → 时间序列划分（7/1.5/1.5，按时间，不 shuffle）→ 标准化（特征）。
+  - `ModelConfig` 保存数据路径、候选特征、窗口、GRU 参数和 SOH/RUL 阈值。主入口优先读取 CatBoost 排名，实际输入列以日志为准。
+  - 归档流程读取已处理的 NPZ，选取特征和目标 `stack_voltage`，按时间划分 FC1（80% / 10% / 10%），在训练段拟合标准化器。归档配置关闭了训练阶段的小波去噪。
   - 模型：GRU（可双向），全连接收尾，MSE 损失，AdamW，ReduceLROnPlateau，梯度裁剪，早停。
   - 评估与输出：MAE/RMSE/MAPE/R²；保存预测 `predictions.csv`；图表（训练曲线、电压预测、SOH/RUL）。
-  - FC2 推理：训练后自动载入 `processed_results/FC2`，复用 FC1 标准化器与特征，输出 FC2 预测与指标到同一 `predictions.csv`（含 dataset 标记）与 `metrics_overall.csv`。
-  - RUL 计算：SOH=V/V_initial，阈值 0.96；V_initial 来自前 100 点（SG/小波，可变窗口，CV<1% 判稳）；线性插值跨阈值求 RUL，提供 MAE_RUL/MAPE_RUL/PHM_Score。
+  - FC2 使用全序列拟合输入和目标标准化器，另有同段真值校正结果。约 300 h 是图表展示分界。FC1 使用测试真值校正，不能据此宣称独立泛化性能。
+  - SOH 阈值为 0.96。FC1 测试段没有观测到阈值交点，参考 RUL 由趋势外推得到。详见[模型与指标说明](../MODEL_CARD.md)。
   - 日志：完整训练生命周期到文件+控制台。
 
 - `test_npz.py` / `original_csv.py`
@@ -73,7 +73,7 @@
 
 ## 9. 健壮性与测试
 - 异常捕获：数据缺失、列缺失、文件未找到、RUL 计算不可用均有日志与提示。
-- 单元测试占位：可针对去噪函数、指标函数、数据加载与列检测编写；当前未附具体测试文件，可按模块补充。
+- `scripts/smoke_test.py --include-training-model` 用合成输入检查两个 GRU。未覆盖真实数据、检查点或训练。
 
 ## 10. 新手参数修改提示（简版）
 - 过拟合：增大 dropout(0.4-0.5)，减小 gru_hidden_size，增加 weight_decay。

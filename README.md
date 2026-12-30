@@ -1,9 +1,9 @@
 <div align="center">
-  
+
   <h1>🔋 PEMFC Integrated GRU Prognostics Toolkit</h1>
-  
+
   <p>
-    <strong>一个用于质子交换膜燃料电池（PEMFC）堆电压预测、SOH/RUL 估计与未来无工况滚动外推的综合工具集。</strong>
+    <strong>用于质子交换膜燃料电池（PEMFC）堆电压估计、健康状态（SOH）与剩余寿命（RUL）研究的 Python 工具集。</strong>
   </p>
 
   <p>
@@ -11,7 +11,7 @@
     <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/network/members"><img alt="Forks" src="https://img.shields.io/github/forks/imsquner/the-prediction-of-pemfc-s-soh-rul?style=flat-square&color=orange" /></a>
     <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues"><img alt="Issues" src="https://img.shields.io/github/issues/imsquner/the-prediction-of-pemfc-s-soh-rul?style=flat-square&color=red" /></a>
     <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/imsquner/the-prediction-of-pemfc-s-soh-rul?style=flat-square&color=blue" /></a>
-    <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul"><img alt="Python" src="https://img.shields.io/badge/Python-3.8+-blue.svg?style=flat-square" /></a>
+    <a href="https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul"><img alt="Python" src="https://img.shields.io/badge/Python-3.10--3.12-blue.svg?style=flat-square" /></a>
   </p>
 
   <a href="docs/images/pemfc-method.png"><img src="docs/images/pemfc-method.png" alt="PEMFC 堆电压预测、滚动外推和剩余寿命估计流程" width="100%" /></a>
@@ -19,127 +19,63 @@
   <a href="docs/images/pemfc-method.pdf">查看 PDF</a>
 </div>
 
-图 b 展示 FC1 前 600 小时的电压小时均值。图 c 的电堆由 AI 辅助绘制，图 f 的寿命阈值交点为示意。网络结构和阈值取自 [train.py](train.py) 的默认配置，图 g 单独列出[归档指标](train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/tables/metrics.csv)。
+图 b 展示 FC1 前 600 小时的电压小时均值。图 c 的电堆由 AI 辅助绘制，图 f 的阈值交点为示意。图 g 引用的 FC1 指标使用了测试集真值进行校正，详见[模型与指标说明](MODEL_CARD.md)。
 
-## 📌 项目背景 (Background)
+> **研究原型。** 归档结果含同一评估集上的校正和寿命外推，不能证明独立测试性能或工业部署能力。实验数据、权重和图表的再分发授权**待确认**。参见[数据登记](DATA_LICENSE.md)和[第三方材料登记](THIRD_PARTY_NOTICES.md)。
 
-质子交换膜燃料电池（PEMFC）在长期运行中，其电堆电压会随着材料老化而逐渐下降。准确预测 PEMFC 的 **SOH（健康状态，State of Health）** 和 **RUL（剩余使用寿命，Remaining Useful Life）** 对于制定预测性维护策略、降低系统运行成本具有重大意义。
+## 快速检查
 
-本项目旨在提供一套**工程化、自动化、可复用**的深度学习基准测试平台。它结合了传统特征工程与先进的深度时序模型（主要基于 GRU 门控循环单元），能够在缺失未来具体工况的情况下，通过滚动外推（Rolling Extrapolation）完成对燃料电池性能的长期预测。
+建议使用 Python 3.10–3.12 的虚拟环境，轻量 CI 使用 Python 3.11。克隆后在项目根目录执行以下命令。
 
-## 🔬 核心技术剖析 (Technical Details)
+```bash
+python -m pip install -r requirements.txt
+python scripts/smoke_test.py --include-training-model
+```
 
-### 1. 数据清洗与时序滤波 (Data Filtering)
-由于真实的燃料电池传感器数据会伴随大量的毛刺与高频噪声，本工具流内置了**平滑滤波机制（如 100-point rolling average）**。这不仅能消除硬件采集带来的突变跳跳点，同时也为深度学习模型提供了更加稳定、反映真实衰减趋势（Degradation Trend）的 SOH 标签。
+测试使用合成张量，检查 [model.py](model.py) 和 [train.py](train.py) 中两个不同 GRU 的输出形状与有限性。无需实验数据或检查点，不启动训练。只安装 PyTorch 时，可省略 `--include-training-model`，仅检查 `ImprovedGRUModel`。
+
+[环境与运行说明](docs/environment_setup.md) 包含虚拟环境、评估与训练步骤。重跑 CatBoost 分析需另行执行 `python -m pip install -r requirements-catboost.txt`。
+
+## 数据与实验流程
+
+1. [data_processing.py](data_processing.py) 读取 `data/` 的 FC1 和 `datatest/` 的 FC2，生成 `processed_results/` 下的 CSV、NPZ。原始数据与处理版本的授权状态见[数据登记](DATA_LICENSE.md)。
+2. [train.py](train.py) 选取已处理的 NPZ，使用 `PEMFCGRUModel` 训练或评估。默认输出到 `train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/`。再次运行可能覆盖归档文件，请在独立工作副本中操作。
+3. 仅评估模式使用 `models/best_model.pth`（相对于上述实验目录）。检查点加载失败后程序可能继续，请检查日志中是否有成功加载记录。仓库内的归档运行关闭了 FC1 未来滚动预测。
+
+### 电压滤波与特征分析
+
 <div align="center">
   <img src="docs/FC1_voltage_overlay.png" width="900" alt="Stack Voltage Time Series Filtering Overlay" />
-  <p><em>▲ 滤波前后的电压劣化衰减趋势效果检查（蓝色为原始数据，红色为滤波处理后特征，消除了由于工况和硬件引起的电压尖峰）</em></p>
+  <p><em>▲ 滤波前后的电压劣化衰减趋势效果检查（蓝色为原始数据，红色为滤波处理后特征，用于查看平滑处理对电压尖峰的影响）</em></p>
 </div>
 
-### 2. 传感器参数关联与特征重要性分析 (Feature Importance)
-结合 `CatBoost` 对多维度运行工况（温度、压力、流量等）进行了严格的非线性重要性评估。分析表明，如内部温度 (`iTnH2`) 等特征在电堆性能退化预测中起到了主导作用。这些科学依据不仅增强了预测的可解释性，也为后续剪枝和系统优化提供了指引。
+[CatBoost 归档报告](catboost_results/analysis_report_20260420_122132.txt) 中 `iTnH2` 的特征重要性为 69.56%，在该次分析中排名第一。该次 CatBoost 的测试 R² 为 -8.9001，不能用特征排名推断预测精度或因果关系。
+
 <div align="center">
   <img src="catboost_results/feature_importance_20260420_122113.png" width="900" alt="Importance of PEMFC Monitoring Parameters" />
   <p><em>▲ 基于 CatBoost 的 PEMFC 多维特征重要性分析（Feature Importance）</em></p>
 </div>
 
-## 实验结果
+## 归档实验的评估范围
+
+| 电压估计范围 | RMSE（V） | R² |
+| --- | ---: | ---: |
+| FC1 测试段，已扣固定偏差、未做残差校正 | 0.010152 | -1.148863 |
+| FC1 测试段，使用同段真值拟合残差校正后 | 0.004518 | 0.574405 |
+| FC2 全序列，未做残差校正 | 0.023133 | 0.696007 |
+| FC2 约 300 h 后的可见预测段，按 CSV 复算 | 0.025768 | 0.046537 |
+
+FC1 校正后结果存在测试集信息泄漏。FC2 使用全序列的目标值拟合标准化器。图中约 300 h 的分界仅用于展示。FC1 观测段未达到失效阈值，参考 RUL 659.23 h 是趋势外推值。完整指标、评估区间和复算方法见[模型说明](MODEL_CARD.md)、[FC1 明细](train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/tables/metrics.csv)和[汇总表](train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/tables/metrics_overall.csv)。
 
 <div align="center">
   <img src="train_results_paper/gru_pemfc_paper_experiment_fixed_r2_rul/images/fc2_half_prediction.png" alt="FC2 Model Prediction Rendering" width="100%" />
   <br/>
-  <em>FC2 寿命外推预测与观测值对比</em>
+  <em>FC2 电压观测值与约 300 h 后的预测段对比</em>
 </div>
 
-## 🌟 核心特性 (Key Features)
+## 许可证与参与贡献
 
-- 🚀 **端到端自动化流水线**：涵盖从原始 CSV 数据清洗、异常剔除、特征规约到模型组装、自动训练、评估测试和长效预测的全生命周期。
-- 🧠 **混合驱动的分析架构**：将前沿的树模型可解释性分析与基于 `GRU` 的高效时序预测深度融合，消除长序列数据对梯度的影响。
-- 📉 **工业级指标输出与可视化**：自带成熟度极高的评价体系，并自动绘制地面真值与预测值比对的高清折线图（支持如 RUL/SOH 等完整推演评估）。
-- 🛠 **工程轻量化与高拓展**：仓库极简设计，去除了冗余数据，提供一键评估接口，方便二次开发对接其他网络架构。
+本项目有权授权的源代码及随附文档采用 [MIT License](LICENSE)。复制或分发软件的全部或实质性部分时，须保留版权声明和许可声明。版权主体与共同作者待维护者确认。第三方数据、模型权重、图片和其他独立材料的使用及分发条件须分别核实。
 
-## 🛠️ 安装与配置 (Installation)
-
-本项目强烈建议在 Python 3.8+ 虚拟环境下运行。通过以下步骤即可快速配置开发环境。
-
-### 1. 克隆代码仓库
-```powershell
-git clone https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul.git
-cd the-prediction-of-pemfc-s-soh-rul
-```
-
-### 2. 构建虚拟环境并激活
-```powershell
-python -m venv .venv
-# Windows PowerShell 下激活
-& .\.venv\Scripts\Activate.ps1
-# Mac/Linux 环境使用: source .venv/bin/activate
-```
-
-### 3. 安装核心依赖包
-```powershell
-pip install -r requirements.txt
-```
-> **提示**：核心依赖包含 `torch`, `pandas`, `numpy`, `scikit-learn`, `catboost`, `matplotlib` 等库，环境详情亦可参考 [环境与运行说明](docs/environment_setup.md)。
-
-## 🚀 快速使用 (Usage Guide)
-
-本工具高度集成，您无需逐个调用脚本，直接通过主入口 `train.py` 即可完成从数据处理到图表生成的全流程：
-
-### 方案 A：直接运行预测模型（仅评估验证）
-若在 `configs/` 或 `models/` 下已有预训练好的检查点（`.pth` 模型），推荐首先通过此模式验证闭环：
-```powershell
-$env:EVAL_ONLY="1"
-python train.py
-```
-> 系统将会直接加载最佳参数缓存文件与模型，完成对测试集的滚动预测，并在结果文件夹下生成图表与评估报表。
-
-### 方案 B：重置并启动全量训练
-当修改了架构、需引入新数据集或调节超参数时，执行常规的训练流程（清理环境变量标志以解锁训练模块）：
-```powershell
-Remove-Item Env:EVAL_ONLY -ErrorAction SilentlyContinue
-python train.py
-```
-> 大致流程：**数据预处理 -> 构建张量缓存 -> 启动 GRU 多世代训练 (包含 Early Stopping) -> 最优模型落地 -> 测试集验证 / 滚动预测外推 -> 保存日志与图像**。
-
-## 📁 工程目录全貌 (Project Hierarchy)
-
-```text
-📦 PEMFC-Integrated-Tool
-├── 📂 catboost_results/     # CatBoost特征重要性分析产物与文本报告
-├── 📂 data/                 # 放置原始电池老化数据集 (请确保文件存在)
-├── 📂 datatest/             # 预留用于跨环境或异构电堆测试的小批数据
-├── 📂 docs/                 # 项目文档库 📖 (开发手册、阅读指引)
-├── 📂 processed_results/    # 经过清洗和平滑提取后暂存的 `.npz` 张量与 `.csv` 报表
-├── 📂 train_results_paper/  # 🚀 统一输出中心 (模型权重、指标表格、验证图表全览)
-│   └── 📂 gru_pemfc_paper_experiment_fixed_r2_rul/
-│       ├── 📂 configs/      # 参数备份与最终报告 JSON
-│       ├── 📂 models/       # 产出的 best_model.pth 存档
-│       └── 📂 tables/       # 指标输出 (metrics_overall.csv 等)
-├── 📜 train.py              # 🎉 主程序入口，流转调度的“引擎”
-├── 📜 model.py              # 深度学习网络架构层 (核心包含 GRU 类与初始化工具)
-├── 📜 data_processing.py    # 将 CSV 数据切片化映射至 PyTorch Dataset 的加载器实现
-└── 📜 data_processors.py    # 针对燃料电池时间序列退化特征的核心过滤器、对齐器
-```
-
-## ⚙️ 模型与数据策略 (Strategies)
-
-为避免大量废弃模型和缓存堆积，本项目引入了严格的文件生命周期管理：
-- **最优模型留存 (Model Retention)**：无论跑多少个 Epoch，结果目录永远只更新、保留泛化最优的 `best_model.pth`。
-- **流水线数据缓存 (Data Caching)**：为降低内存消耗与提升加载速度，大型 CSV 会在运行初被压缩处理至 `processed_results/`，以 `.npz` 供后续模块免计算极速读取。
-- **历史清扫隔离**：通过模块化时间戳 `{artifact_name}_{YYYYMMDD_HHMMSS}` 避免日志覆写；同时系统会在重新训练前提供临时目录（tmp, cache）的主动告警及归档能力。
-
-## 📖 深入阅读 (Documentation)
-
-欲深入探究本项目实现细节的小伙伴，请按照以下配套指南进行进阶阅读：
-- 🛠 [环境与运行详细说明 (Environment Setup)](docs/environment_setup.md)
-- 🗺 [源码级架构阅读路线图 (Project Reading Guide)](docs/project_reading_guide.md)
-
-## 🤝 参与贡献 (Contributing)
-
-欢迎研究 PEMFC 数据预测领域或对序列时间预测感兴趣的朋友进行 Fork 与 Pull Requests。
-如果你在使用中遇到了 Bug，或者有对于工况预测逻辑（如：添加变工况干扰下的小波去噪）等改良提议，请不要犹豫发一个 [Issue](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues)！
-
-## 📄 开源许可证 (License)
-
-本项目采用 [MIT License](LICENSE) 开源许可证。允许自由的商用、修改与分发，仅需保留原作者版权声明。
+- [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/imsquner/the-prediction-of-pemfc-s-soh-rul/issues) · [源码阅读指南](docs/project_reading_guide.md)
+- [开源审核报告](docs/OSS_READINESS_REPORT.md) · [数据授权登记](DATA_LICENSE.md) · [第三方材料登记](THIRD_PARTY_NOTICES.md)
